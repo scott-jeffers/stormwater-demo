@@ -308,7 +308,7 @@ document.querySelectorAll('#stormSeg button').forEach(b=>b.onclick=()=>showStorm
   // storm table
   const keys=['2-year','10-year','100-year','500-year'];
   document.getElementById('stormTable').innerHTML='<tr><th>Storm</th><th>Rain (in)</th><th>Acres 0.5 ft+</th><th>Buildings 0.5 ft+</th><th>Pipes surcharged</th></tr>'+keys.map(k=>{const r=R.runs[k];return `<tr><td class="cell">${r.label}</td><td>${r.rain_in}</td><td>${Math.round(r.wet_acres)}</td><td>${r.bld_05}</td><td>${r.surcharged_pipes}</td></tr>`}).join('');
-  chart(keys.map(k=>({k,s:R.runs[k].series})));
+  chart(keys.map(k=>({k,s:R.runs[k].series.map((v,i)=>[(i+1)/6,v[1]])})));  // report step 10 min
   // problems table
   const heat=v=>{const c=v>=3?'#08306b':v>=2?'#2171b5':v>=1?'#6baed6':'#c6dbef';return `<span class="heat" style="background:${c};color:${v>=1?'#fff':'#10212e'}">${v}</span>`};
   document.getElementById('probTable').innerHTML='<tr><th>#</th><th style="text-align:left">Area</th><th>Acres</th><th>Buildings</th><th>2-yr</th><th>10-yr</th><th>100-yr</th><th>500-yr</th><th>Iowa DNR 1%</th></tr>'+R.problems.map((p,i)=>`<tr><td><span class="pnum" style="display:inline-block">${i+1}</span></td><td style="text-align:left"><b>${p.name}</b></td><td>${p.acres}</td><td>${p.buildings}</td>${keys.map(k=>'<td>'+heat(p.max_by_run[k])+'</td>').join('')}<td>${heat(p.ble_max_ft)}</td></tr>`).join('')+'<tr><td colspan="9" class="small" style="text-align:left">Deepest water in each area, ft.</td></tr>';
