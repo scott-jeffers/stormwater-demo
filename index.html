@@ -257,7 +257,7 @@ const hm=L.map('heroMap',{zoomControl:false,attributionControl:false,dragging:fa
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}').addTo(hm);
 // main map
 const map=L.map('map',{scrollWheelZoom:false}).setView([43.2385,-94.745],14);
-const osm=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(map);
+const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,opacity:.75,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
 const aer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'});
 const hill=L.tileLayer.wms('https://elevation.nationalmap.gov/arcgis/services/3DEPElevation/ImageServer/WMSServer',{layers:'3DEPElevation:Hillshade Multidirectional',format:'image/png',transparent:true,opacity:.45,attribution:'USGS 3DEP'});
 const fema=L.tileLayer.wms('https://hazards.fema.gov/arcgis/services/public/NFHL/MapServer/WMSServer',{layers:'28',format:'image/png',transparent:true,opacity:.55,attribution:'FEMA NFHL'});
