@@ -1,1 +1,47 @@
-{"cells":"86,528","links":"133","subs":"rain on grid","run":"running","model_url":"https://github.com/scott-jeffers/saturday-swmm/tree/master/examples/Graettinger_2D"}
+{
+ "cells": "86,528",
+ "links": "133",
+ "subs": "rain on grid",
+ "run": "73 s",
+ "model_url": "https://github.com/scott-jeffers/saturday-swmm/tree/main/examples/Graettinger_2D",
+ "problems": [
+  {
+   "name": "Near Cedar Street by the rail line",
+   "text": "9.6 acres at 0.5 ft or deeper, up to 2.8 ft; 7 buildings touched. (43.2403, -94.7517)",
+   "lat": 43.24025514925464,
+   "lon": -94.75174082418131
+  },
+  {
+   "name": "Near County Road B-14 by the rail line",
+   "text": "44.5 acres at 0.5 ft or deeper, up to 3.4 ft; 5 buildings touched. (43.2441, -94.7513)",
+   "lat": 43.24410178927538,
+   "lon": -94.75125574275374
+  },
+  {
+   "name": "Near Robins Avenue by the rail line",
+   "text": "193.6 acres at 0.5 ft or deeper, up to 5.8 ft; 1 building touched. (43.2374, -94.7394)",
+   "lat": 43.23736994813757,
+   "lon": -94.73939163370197
+  },
+  {
+   "name": "Near Cameron Street",
+   "text": "1.5 acres at 0.5 ft or deeper, up to 1.7 ft; 1 building touched. (43.2371, -94.7558)",
+   "lat": 43.23705565467027,
+   "lon": -94.75580420172466
+  },
+  {
+   "name": "Near 427th Avenue",
+   "text": "1.2 acres at 0.5 ft or deeper, up to 4.1 ft; 1 building touched. (43.2384, -94.7437)",
+   "lat": 43.238421420873344,
+   "lon": -94.74368171595326
+  },
+  {
+   "name": "Near County Road B-14 by the rail line",
+   "text": "1.1 acres at 0.5 ft or deeper, up to 2.3 ft; 1 building touched. (43.2425, -94.7508)",
+   "lat": 43.24246091531407,
+   "lon": -94.7507533677879
+  }
+ ],
+ "wet_acres": 523.3,
+ "buildings_touched": 21
+}

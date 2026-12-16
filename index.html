@@ -101,7 +101,7 @@ a{color:var(--blue)}
   <div class="grid g2">
     <div><table id="a14"></table></div>
     <div class="card"><h4>24-hour depth by return period</h4><div id="bars"></div>
-    <p class="small">The model runs the 10-year and 100-year 24-hour SCS Type II storms.</p></div>
+    <p class="small">The model runs the 100-year, 6-hour storm (6.05 in) as rain falling directly on the 2D lidar surface.</p></div>
   </div>
 </section>
 
@@ -114,12 +114,12 @@ a{color:var(--blue)}
     <div class="card"><div class="stat" id="st-subs">building</div><div class="small">subcatchments</div></div>
     <div class="card"><div class="stat" id="st-run">pending</div><div class="small">100-year run</div></div>
   </div>
-  <p id="modelLink" class="small" style="margin-top:12px">Model: <a href="https://github.com/scott-jeffers/saturday-swmm/tree/master/examples">github.com/scott-jeffers/saturday-swmm/examples</a></p>
+  <p id="modelLink" class="small" style="margin-top:12px">Model: <a href="https://github.com/scott-jeffers/saturday-swmm/tree/main/examples">github.com/scott-jeffers/saturday-swmm/examples</a></p>
 </section>
 
 <section id="problems">
   <h2>Problem areas</h2>
-  <p class="lede">Places the 2D model floods 0.5 ft or more in the 100-year storm, ranked by buildings touched. Updated from the model run.</p>
+  <p class="lede">Places the 2D model floods 0.5 ft or more in the 100-year, 6-hour storm, ranked by buildings touched. Numbers match the red markers on the map.</p>
   <div id="problemList" class="grid g3"><div class="card">Waiting on the model run. The candidates are low spots along the rail line and Highway 4, and the east edge of town toward the river.</div></div>
 </section>
 
@@ -159,7 +159,7 @@ a{color:var(--blue)}
 
 <section id="methods">
   <h2>Methods and limits</h2>
-  <p>Terrain: USGS 3DEP lidar-derived DEM. Streets, buildings and waterways: OpenStreetMap. Rainfall: NOAA Atlas 14. Storm sewers are inferred from streets and terrain where no public pipe data exists. Engine: OpenSWMM 6 (1D/2D), run in Saturday-SWMM.</p>
+  <p>Terrain: USGS 3DEP lidar-derived DEM. Streets, buildings and waterways: OpenStreetMap. Rainfall: NOAA Atlas 14. Storm sewers are inferred: Graettinger's pipes are not public, so the model puts a pipe under every town street draining to one outfall at the nearest stream. No infiltration on the mesh (frozen or saturated spring ground). Rain falls on the 2D surface; every inlet trades water with the surface both ways. Engine: OpenSWMM 6 (1D/2D), run in Saturday-SWMM.</p>
   <div class="note"><b>Screening only.</b> Built live in under an hour for a demonstration. Not a regulatory flood map, not calibrated, not reviewed by any agency, and not sealed engineering work.</div>
 </section>
 
@@ -195,7 +195,8 @@ async function tryJSON(u){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok
   const s=await tryJSON('data/summary.json');
   if(s){for(const k of ['cells','links','subs','run']) if(s[k]!=null) document.getElementById('st-'+k).textContent=s[k];
     if(s.model_url) document.getElementById('modelLink').innerHTML='Model: <a href="'+s.model_url+'">'+s.model_url.replace('https://','')+'</a>';
-    if(s.problems){document.getElementById('problemList').innerHTML=s.problems.map((p,i)=>'<div class="card"><span class="tag '+(i<2?'hi':i<4?'md':'lo')+'">#'+(i+1)+'</span><h4>'+p.name+'</h4>'+p.text+'</div>').join('')}}
+    if(s.problems){s.problems.forEach((p,i)=>L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:'<div style="background:#b23a2e;color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-weight:700;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)">'+(i+1)+'</div>'})}).addTo(map).bindPopup('<b>#'+(i+1)+' '+p.name+'</b><br>'+p.text));
+    document.getElementById('problemList').innerHTML='<div class="card" style="grid-column:1/-1"><b>100-year, 6-hour storm (6.05 in), no infiltration:</b> '+s.wet_acres+' acres flood 0.5 ft or deeper; '+s.buildings_touched+' mapped buildings are touched. OpenStreetMap maps only some of the town\'s buildings, so the true count is higher.</div>'+s.problems.map((p,i)=>'<div class="card"><span class="tag '+(i<2?'hi':i<4?'md':'lo')+'">#'+(i+1)+'</span><h4>'+p.name+'</h4>'+p.text+'</div>').join('')}}
 })();
 
 // Atlas 14
