@@ -1,16 +1,216 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stormwater Demo</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1rem; color: #1f2933; line-height: 1.5; }
-    h1 { color: #1d4e89; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graettinger Flood Atlas: a light stormwater master plan</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--ink:#14202b;--muted:#5b6770;--line:#d9dee2;--bg:#f7f6f2;--card:#fff;--blue:#1f5f8b;--deep:#0d3b5c;--amber:#b7791f;--red:#b23a2e;--green:#2f7d4a}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header.hero{background:linear-gradient(160deg,#0d3b5c,#1f5f8b 60%,#3b7ea8);color:#fff;padding:56px 24px 40px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.12em;font-size:13px;opacity:.85}
+.hero h1{font-size:40px;line-height:1.15;margin:8px 0 12px;max-width:820px}
+.hero p{font-size:19px;max-width:760px;opacity:.95;margin:0}
+nav.toc{position:sticky;top:0;z-index:1000;background:#fff;border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:18px;overflow-x:auto;padding:10px 24px;font-size:14px;white-space:nowrap}
+nav.toc a{color:var(--blue);text-decoration:none}
+section{padding:36px 0;border-bottom:1px solid var(--line)}
+h2{font-size:27px;margin:0 0 6px}
+h3{font-size:19px;margin:22px 0 6px}
+.lede{color:var(--muted);margin:0 0 18px;max-width:760px}
+#map{height:560px;border-radius:10px;border:1px solid var(--line)}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card h4{margin:0 0 6px;font-size:16px}
+.stat{font-size:30px;font-weight:700;color:var(--deep)}
+.small{font-size:13px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{background:#eef2f5}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:#eef2f5;color:var(--deep);margin-right:4px}
+.tag.hi{background:#fde8e5;color:var(--red)}.tag.md{background:#fdf1dc;color:var(--amber)}.tag.lo{background:#e3f2e8;color:var(--green)}
+.bar{height:14px;background:var(--blue);border-radius:3px}
+.note{background:#fff8e6;border:1px solid #f0dca8;border-radius:10px;padding:14px 16px;font-size:14px}
+.heard textarea{width:100%;min-height:90px;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px}
+.heard ul{margin:8px 0 0 18px;padding:0}
+footer{padding:30px 0 60px;color:var(--muted);font-size:13px}
+a{color:var(--blue)}
+.legend{background:#fff;padding:8px 10px;border-radius:6px;font-size:12px;line-height:1.5;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-2px;border-radius:2px}
+.status{font-size:13px;color:var(--muted)}
+</style>
 </head>
 <body>
-  <h1>Stormwater Demo</h1>
-  <p>Placeholder page. If you can see this, GitHub Pages is deploying from this repo.</p>
+<header class="hero"><div class="wrap">
+  <div class="kicker">Flood Atlas · light watershed master plan · live demo, December 16, 2026</div>
+  <h1>Graettinger, Iowa: where does the water go, and what would fix it?</h1>
+  <p>A one-page, screening-level stormwater master plan for a small prairie town on the West Fork Des Moines River, built in the style of the Brandywine Flood Atlas, with an open 1D/2D OpenSWMM model you can open in Saturday-SWMM.</p>
+</div></header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#map-sec">See where the water goes</a>
+  <a href="#heard">What we heard</a>
+  <a href="#why">Why Graettinger floods</a>
+  <a href="#storms">Design storms</a>
+  <a href="#model">The model</a>
+  <a href="#problems">Problem areas</a>
+  <a href="#projects">Projects</a>
+  <a href="#priorities">Priorities</a>
+  <a href="#questions">Open questions</a>
+  <a href="#methods">Methods and limits</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="map-sec">
+  <h2>See where the water goes</h2>
+  <p class="lede">Turn on the layers: lidar hillshade, streams, FEMA flood zones, aerial imagery and the 2D model results once the run finishes. Click the map for coordinates.</p>
+  <div id="map"></div>
+  <p class="small">Base data: OpenStreetMap, USGS 3DEP and National Hydrography, FEMA National Flood Hazard Layer, Esri World Imagery. Model layers come from the OpenSWMM run described below.</p>
+</section>
+
+<section id="heard" class="heard">
+  <h2>What we heard from the room</h2>
+  <p class="lede">We asked the audience what they struggle with. Type it in; it stays in this browser and shapes the problem areas and projects below.</p>
+  <textarea id="heardBox" placeholder="e.g. Street ponding on Main St after 2 inches; tile outlets backing up when the river is high; no money for studies..."></textarea>
+  <ul id="heardList"></ul>
+</section>
+
+<section id="why">
+  <h2>Why Graettinger floods</h2>
+  <p class="lede">The landscape, not one bad pipe, sets the problem. These are the patterns we expect to test with the model.</p>
+  <div class="grid g3">
+    <div class="card"><h4>Flat ground, slow water</h4>Des Moines Lobe glacial till: very low slopes, closed depressions (prairie potholes) and little natural channel. Rain ponds where the land is lowest, not where the storm sewer is.</div>
+    <div class="card"><h4>Drainage tile and district ditches</h4>Farm tile and county drainage district mains carry most of the water out. When they surcharge, town storm sewers that outlet into them back up too.</div>
+    <div class="card"><h4>The river sets the tailwater</h4>The West Fork Des Moines River sits just east of town. A high river slows every outfall, so local storms and river stages together decide flooding.</div>
+    <div class="card"><h4>Bigger storms than the pipes</h4>NOAA Atlas 14 puts the 100-year, 24-hour rain at 7.85 in here. Most small-town storm sewers were sized for something near the 5- or 10-year event.</div>
+    <div class="card"><h4>Spring snowmelt on frozen soil</h4>Frozen ground turns snowmelt and early-spring rain into nearly 100% runoff, with tile not yet flowing.</div>
+    <div class="card"><h4>Small town, small budget</h4>A town of about 800 people needs projects that qualify for state and federal grants (Iowa Watershed Approach, FEMA BRIC/FMA, SRF sponsored projects).</div>
+  </div>
+</section>
+
+<section id="storms">
+  <h2>Design storms</h2>
+  <p class="lede">NOAA Atlas 14, Volume 8, Version 2, partial-duration depths at Graettinger (43.237 N, 94.751 W).</p>
+  <div class="grid g2">
+    <div><table id="a14"></table></div>
+    <div class="card"><h4>24-hour depth by return period</h4><div id="bars"></div>
+    <p class="small">The model runs the 10-year and 100-year 24-hour SCS Type II storms.</p></div>
+  </div>
+</section>
+
+<section id="model">
+  <h2>A model anyone can open</h2>
+  <p class="lede">Instead of HEC-RAS, this plan uses OpenSWMM 6: a 1D storm sewer and ditch network coupled to a 2D lidar surface, run in Saturday-SWMM. The model is open and lives in the Saturday-SWMM examples.</p>
+  <div class="grid g3" id="modelStats">
+    <div class="card"><div class="stat" id="st-cells">building</div><div class="small">2D mesh cells (USGS 3DEP lidar)</div></div>
+    <div class="card"><div class="stat" id="st-links">building</div><div class="small">1D conduits and ditches</div></div>
+    <div class="card"><div class="stat" id="st-subs">building</div><div class="small">subcatchments</div></div>
+    <div class="card"><div class="stat" id="st-run">pending</div><div class="small">100-year run</div></div>
+  </div>
+  <p id="modelLink" class="small" style="margin-top:12px">Model: <a href="https://github.com/scott-jeffers/saturday-swmm/tree/master/examples">github.com/scott-jeffers/saturday-swmm/examples</a></p>
+</section>
+
+<section id="problems">
+  <h2>Problem areas</h2>
+  <p class="lede">Places the 2D model floods 0.5 ft or more in the 100-year storm, ranked by buildings touched. Updated from the model run.</p>
+  <div id="problemList" class="grid g3"><div class="card">Waiting on the model run. The candidates are low spots along the rail line and Highway 4, and the east edge of town toward the river.</div></div>
+</section>
+
+<section id="projects">
+  <h2>Projects</h2>
+  <p class="lede">A light master plan offers a short menu of project types, each tied to a problem area and testable as a model scenario.</p>
+  <div class="grid g3">
+    <div class="card"><span class="tag hi">Flood relief</span><h4>Regional detention in the low ground</h4>Use the natural depression upstream of the worst ponding as a dry detention basin. Model scenario: storage node with an orifice outlet.</div>
+    <div class="card"><span class="tag hi">Conveyance</span><h4>Upsize the trunk sewer to the outfall</h4>Larger pipe from downtown to the drainage district main or river, with a flap gate against high river stage.</div>
+    <div class="card"><span class="tag md">Drainage district</span><h4>Coordinate with the drainage district main</h4>Joint project with the county drainage district: relief tile or open ditch capacity where the town outlet backs up.</div>
+    <div class="card"><span class="tag md">Green infrastructure</span><h4>Wetland at the town edge</h4>Iowa CREP-style treatment wetland between town and the river: storage, nutrient removal, grant eligible.</div>
+    <div class="card"><span class="tag lo">Streets</span><h4>Street storage and inlet capacity</h4>Add inlets and shape streets to hold shallow water away from buildings in the 100-year storm.</div>
+    <div class="card"><span class="tag lo">Policy</span><h4>Keep new building out of the 2D flood footprint</h4>Adopt the model's 100-year depth map as a local planning overlay; require first floors 1 ft above it.</div>
+  </div>
+</section>
+
+<section id="priorities">
+  <h2>Priorities and funding</h2>
+  <table>
+    <tr><th>Step</th><th>What</th><th>Cost class</th><th>Funding to look at</th></tr>
+    <tr><td>1</td><td style="text-align:left">Survey outfalls, inverts and the drainage district outlet; calibrate the model to a known storm</td><td>$</td><td style="text-align:left">Iowa DNR, local</td></tr>
+    <tr><td>2</td><td style="text-align:left">Street inlets and flap gates at the worst problem area</td><td>$$</td><td style="text-align:left">SRF sponsored projects, CDBG</td></tr>
+    <tr><td>3</td><td style="text-align:left">Regional detention or edge-of-town wetland</td><td>$$$</td><td style="text-align:left">FEMA BRIC/FMA, Iowa Watershed Approach, CREP</td></tr>
+    <tr><td>4</td><td style="text-align:left">Trunk sewer upsizing to the outfall</td><td>$$$</td><td style="text-align:left">SRF, USDA Rural Development</td></tr>
+  </table>
+</section>
+
+<section id="questions">
+  <h2>Open questions for planners</h2>
+  <ul>
+    <li>Where does the town storm sewer actually outlet, and who maintains that drainage district main?</li>
+    <li>How often does a high West Fork stage coincide with a local downpour?</li>
+    <li>Which streets flood every year, and which only in the big ones?</li>
+    <li>What would residents give up (a park, a field) for a detention basin or wetland?</li>
+  </ul>
+</section>
+
+<section id="methods">
+  <h2>Methods and limits</h2>
+  <p>Terrain: USGS 3DEP lidar-derived DEM. Streets, buildings and waterways: OpenStreetMap. Rainfall: NOAA Atlas 14. Storm sewers are inferred from streets and terrain where no public pipe data exists. Engine: OpenSWMM 6 (1D/2D), run in Saturday-SWMM.</p>
+  <div class="note"><b>Screening only.</b> Built live in under an hour for a demonstration. Not a regulatory flood map, not calibrated, not reviewed by any agency, and not sealed engineering work.</div>
+</section>
+
+<footer>Graettinger Flood Atlas demo · Anthropocene Engineering LLC · Data CC BY 4.0 where the sources allow · Modeled after the <a href="https://flood-atlas.com/Atlas/">Brandywine Flood Atlas</a></footer>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const C=[43.2372,-94.7508];
+const map=L.map('map').setView(C,14);
+const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+const img=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'});
+const hill=L.tileLayer.wms('https://elevation.nationalmap.gov/arcgis/services/3DEPElevation/ImageServer/WMSServer',{layers:'3DEPElevation:Hillshade Multidirectional',format:'image/png',transparent:true,opacity:.55,attribution:'USGS 3DEP'});
+const hydro=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSHydroCached/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,opacity:.9,attribution:'USGS NHD'});
+const fema=L.tileLayer.wms('https://hazards.fema.gov/arcgis/services/public/NFHL/MapServer/WMSServer',{layers:'28',format:'image/png',transparent:true,opacity:.6,attribution:'FEMA NFHL'});
+const overlays={'Lidar hillshade':hill,'Streams (USGS)':hydro,'FEMA flood zones':fema};
+hill.addTo(map);
+const ctl=L.control.layers({'Streets':osm,'Aerial':img},overlays,{collapsed:false}).addTo(map);
+L.marker(C).addTo(map).bindPopup('<b>Graettinger, Iowa</b><br>Palo Alto County');
+map.on('click',e=>L.popup().setLatLng(e.latlng).setContent(e.latlng.lat.toFixed(5)+', '+e.latlng.lng.toFixed(5)).openOn(map));
+
+// model layers, when present
+async function tryJSON(u){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
+(async()=>{
+  const net=await tryJSON('data/network.geojson');
+  if(net){const l=L.geoJSON(net,{style:f=>({color:f.properties.kind==='ditch'?'#2a9d8f':'#7b2cbf',weight:f.properties.kind==='ditch'?3:2}),pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:3,color:'#7b2cbf'}),onEachFeature:(f,l)=>l.bindPopup(Object.entries(f.properties).map(([k,v])=>k+': '+v).join('<br>'))});ctl.addOverlay(l,'Model 1D network');l.addTo(map)}
+  const sub=await tryJSON('data/subcatchments.geojson');
+  if(sub){const l=L.geoJSON(sub,{style:{color:'#555',weight:1,fillOpacity:.04}});ctl.addOverlay(l,'Model subcatchments')}
+  const fl=await tryJSON('data/flood100.geojson');
+  if(fl){const col=d=>d>=2?'#08306b':d>=1?'#2171b5':d>=0.5?'#6baed6':'#c6dbef';
+    const l=L.geoJSON(fl,{style:f=>({stroke:false,fillColor:col(f.properties.depth_ft),fillOpacity:.7})});ctl.addOverlay(l,'100-yr max depth (2D)');l.addTo(map);
+    const lg=L.control({position:'bottomright'});lg.onAdd=()=>{const d=L.DomUtil.create('div','legend');d.innerHTML='<b>100-yr max depth</b><br><i style="background:#c6dbef"></i>&lt;0.5 ft<br><i style="background:#6baed6"></i>0.5-1 ft<br><i style="background:#2171b5"></i>1-2 ft<br><i style="background:#08306b"></i>&gt;2 ft';return d};lg.addTo(map)}
+  const s=await tryJSON('data/summary.json');
+  if(s){for(const k of ['cells','links','subs','run']) if(s[k]!=null) document.getElementById('st-'+k).textContent=s[k];
+    if(s.model_url) document.getElementById('modelLink').innerHTML='Model: <a href="'+s.model_url+'">'+s.model_url.replace('https://','')+'</a>';
+    if(s.problems){document.getElementById('problemList').innerHTML=s.problems.map((p,i)=>'<div class="card"><span class="tag '+(i<2?'hi':i<4?'md':'lo')+'">#'+(i+1)+'</span><h4>'+p.name+'</h4>'+p.text+'</div>').join('')}}
+})();
+
+// Atlas 14
+const A14={6:{1:2,2:2.34,5:2.95,10:3.53,25:4.43,50:5.21,100:6.05,500:8.32},12:{1:2.26,2:2.65,5:3.37,10:4.06,25:5.14,50:6.06,100:7.08,500:9.83},24:{1:2.59,2:2.99,5:3.75,10:4.49,25:5.67,50:6.71,100:7.85,500:11}};
+const rps=[1,2,5,10,25,50,100,500];
+let h='<tr><th>Duration</th>'+rps.map(r=>'<th>'+r+'-yr</th>').join('')+'</tr>';
+for(const d of [6,12,24]) h+='<tr><td>'+d+'-hour</td>'+rps.map(r=>'<td>'+A14[d][r].toFixed(2)+'</td>').join('')+'</tr>';
+document.getElementById('a14').innerHTML=h+'<tr><td colspan="9" class="small" style="text-align:left">Depths in inches.</td></tr>';
+document.getElementById('bars').innerHTML=rps.map(r=>'<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="width:52px;font-size:13px">'+r+'-yr</span><div class="bar" style="width:'+(A14[24][r]/11*100*0.8)+'%"></div><span style="font-size:13px">'+A14[24][r]+' in</span></div>').join('');
+
+// What we heard
+const box=document.getElementById('heardBox'),list=document.getElementById('heardList');
+box.value=localStorage.getItem('heard')||'';
+function renderHeard(){list.innerHTML=box.value.split(/\n+/).filter(x=>x.trim()).map(x=>'<li>'+x.replace(/</g,'&lt;')+'</li>').join('')}
+box.addEventListener('input',()=>{localStorage.setItem('heard',box.value);renderHeard()});renderHeard();
+</script>
 </body>
 </html>
