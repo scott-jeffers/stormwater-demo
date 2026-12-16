@@ -5,213 +5,340 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Graettinger Flood Atlas: a light stormwater master plan</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#14202b;--muted:#5b6770;--line:#d9dee2;--bg:#f7f6f2;--card:#fff;--blue:#1f5f8b;--deep:#0d3b5c;--amber:#b7791f;--red:#b23a2e;--green:#2f7d4a}
+:root{--ink:#10212e;--muted:#5a6b78;--line:#dfe5ea;--bg:#f6f4ef;--card:#fff;--navy:#0b2d45;--blue:#1d6fa5;--sky:#6baed6;--amber:#c27c0e;--red:#b23a2e;--green:#2f7d4a;--sand:#efe9dc}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
-header.hero{background:linear-gradient(160deg,#0d3b5c,#1f5f8b 60%,#3b7ea8);color:#fff;padding:56px 24px 40px}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-.hero .kicker{text-transform:uppercase;letter-spacing:.12em;font-size:13px;opacity:.85}
-.hero h1{font-size:40px;line-height:1.15;margin:8px 0 12px;max-width:820px}
-.hero p{font-size:19px;max-width:760px;opacity:.95;margin:0}
-nav.toc{position:sticky;top:0;z-index:1000;background:#fff;border-bottom:1px solid var(--line)}
-nav.toc .wrap{display:flex;gap:18px;overflow-x:auto;padding:10px 24px;font-size:14px;white-space:nowrap}
-nav.toc a{color:var(--blue);text-decoration:none}
-section{padding:36px 0;border-bottom:1px solid var(--line)}
-h2{font-size:27px;margin:0 0 6px}
-h3{font-size:19px;margin:22px 0 6px}
-.lede{color:var(--muted);margin:0 0 18px;max-width:760px}
-#map{height:560px;border-radius:10px;border:1px solid var(--line)}
-.grid{display:grid;gap:16px}
-.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
-.card h4{margin:0 0 6px;font-size:16px}
-.stat{font-size:30px;font-weight:700;color:var(--deep)}
-.small{font-size:13px;color:var(--muted)}
-table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
-th,td{border:1px solid var(--line);padding:6px 9px;text-align:right}
-th:first-child,td:first-child{text-align:left}
-th{background:#eef2f5}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:#eef2f5;color:var(--deep);margin-right:4px}
-.tag.hi{background:#fde8e5;color:var(--red)}.tag.md{background:#fdf1dc;color:var(--amber)}.tag.lo{background:#e3f2e8;color:var(--green)}
-.bar{height:14px;background:var(--blue);border-radius:3px}
-.note{background:#fff8e6;border:1px solid #f0dca8;border-radius:10px;padding:14px 16px;font-size:14px}
-.heard textarea{width:100%;min-height:90px;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px}
-.heard ul{margin:8px 0 0 18px;padding:0}
-footer{padding:30px 0 60px;color:var(--muted);font-size:13px}
+html{scroll-behavior:smooth}
+body{margin:0;font:16.5px/1.6 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;letter-spacing:-.01em}
 a{color:var(--blue)}
-.legend{background:#fff;padding:8px 10px;border-radius:6px;font-size:12px;line-height:1.5;box-shadow:0 1px 4px rgba(0,0,0,.2)}
-.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-2px;border-radius:2px}
-.status{font-size:13px;color:var(--muted)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+/* hero */
+.hero{position:relative;color:#fff;background:#0b2d45;overflow:hidden}
+.hero #heroMap{position:absolute;inset:0;opacity:.55;filter:saturate(.8)}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,30,47,.96) 0%,rgba(8,30,47,.85) 45%,rgba(8,30,47,.25) 100%);pointer-events:none}
+.hero .inner{position:relative;z-index:2;padding:70px 28px 56px;max-width:1180px;margin:0 auto}
+.kicker{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:#9cc9e8;font-weight:600}
+.hero h1{font-size:52px;line-height:1.05;margin:14px 0 16px;max-width:760px;font-weight:800}
+.hero p.lead{font-size:20px;max-width:640px;color:#dbe8f1;margin:0 0 30px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,170px));gap:14px}
+.kpi{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 14px;backdrop-filter:blur(4px)}
+.kpi b{display:block;font:800 30px/1.1 Fraunces,serif;color:#fff}
+.kpi span{font-size:12.5px;color:#bcd3e3}
+/* nav */
+nav.toc{position:sticky;top:0;z-index:1500;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:22px;overflow-x:auto;padding:12px 28px;font-size:14px;white-space:nowrap;font-weight:500}
+nav.toc a{color:var(--ink);text-decoration:none;opacity:.75}nav.toc a:hover{opacity:1;color:var(--blue)}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+section.alt{background:#fff}
+h2{font-size:34px;margin:0 0 8px;line-height:1.15}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:700;margin-bottom:6px}
+.lede{color:var(--muted);margin:0 0 26px;max-width:780px;font-size:17.5px}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+section.alt .card{background:#fbfaf7}
+.card h4{margin:0 0 6px;font-size:16.5px}
+.num{font:800 34px/1 Fraunces,serif;color:var(--navy)}
+.small{font-size:13px;color:var(--muted)}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:#e8f1f8;color:var(--navy);margin:0 4px 6px 0}
+.pill.r{background:#fbe5e1;color:var(--red)}.pill.a{background:#fbefd6;color:#8a5a06}.pill.g{background:#e1f1e6;color:var(--green)}
+/* map */
+.mapwrap{display:grid;grid-template-columns:1fr 290px;gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+#map{height:640px}
+.panel{padding:18px;border-left:1px solid var(--line);font-size:14px;overflow:auto;max-height:640px}
+.panel h4{margin:14px 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:600 13px Inter;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.panel label{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
+.ramp i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.panel .stat{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:5px 0}
+@media(max-width:860px){.mapwrap{grid-template-columns:1fr}.panel{border-left:0;border-top:1px solid var(--line)}.hero h1{font-size:38px}.kpis{grid-template-columns:repeat(2,1fr)}}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:14px;background:#fff;border-radius:12px;overflow:hidden}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:right}
+th{background:#eef3f7;font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:#3c5163}
+th:first-child,td:first-child{text-align:left}
+td.cell{font-weight:600}
+.heat{border-radius:6px;padding:3px 7px;display:inline-block;min-width:42px;text-align:center}
+/* chart */
+svg text{font:12px Inter;fill:#5a6b78}
+.callout{border-left:4px solid var(--amber);background:#fff8ea;padding:16px 20px;border-radius:0 12px 12px 0;font-size:16px}
+.callout b{color:#7a4c00}
+.note{background:#fff8e6;border:1px solid #f0dca8;border-radius:12px;padding:14px 16px;font-size:14px}
+.heard textarea{width:100%;min-height:96px;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.heard ul{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.heard li{background:var(--navy);color:#fff;padding:7px 12px;border-radius:99px;font-size:14px}
+.steps{counter-reset:s;display:grid;gap:12px}
+.steps div{counter-increment:s;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 58px;position:relative}
+.steps div:before{content:counter(s);position:absolute;left:16px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font:700 14px/28px Inter;text-align:center}
+code{background:#eef2f5;padding:2px 6px;border-radius:5px;font-size:13.5px}
+footer{padding:36px 0 70px;color:var(--muted);font-size:13px}
+.legend{background:#fff;padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.6;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.pnum{background:#b23a2e;color:#fff;border-radius:50%;width:26px;height:26px;text-align:center;line-height:22px;font:700 13px/22px Inter;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 </style>
 </head>
 <body>
-<header class="hero"><div class="wrap">
-  <div class="kicker">Flood Atlas · light watershed master plan · live demo, December 16, 2026</div>
-  <h1>Graettinger, Iowa: where does the water go, and what would fix it?</h1>
-  <p>A one-page, screening-level stormwater master plan for a small prairie town on the West Fork Des Moines River, built in the style of the Brandywine Flood Atlas, with an open 1D/2D OpenSWMM model you can open in Saturday-SWMM.</p>
-</div></header>
+
+<header class="hero">
+  <div id="heroMap"></div>
+  <div class="inner">
+    <div class="kicker">Graettinger Flood Atlas · Palo Alto County, Iowa · screening master plan</div>
+    <h1>When 6 inches of rain falls on Graettinger, where does it go?</h1>
+    <p class="lead">A light stormwater master plan for a prairie town of about 800 people, built on an open 1D/2D OpenSWMM model, checked against Iowa DNR's draft flood mapping, and written so anyone in town can follow it.</p>
+    <div class="kpis">
+      <div class="kpi"><b id="k-rain">6.05 in</b><span>100-year, 6-hour rain (NOAA Atlas 14)</span></div>
+      <div class="kpi"><b id="k-acres">–</b><span>acres under 0.5 ft or more of water</span></div>
+      <div class="kpi"><b id="k-bld">–</b><span>mapped buildings with water at the door</span></div>
+      <div class="kpi"><b id="k-agree">–</b><span>of our flooded area is also wet in Iowa DNR's draft map</span></div>
+    </div>
+  </div>
+</header>
 
 <nav class="toc"><div class="wrap">
-  <a href="#map-sec">See where the water goes</a>
-  <a href="#heard">What we heard</a>
-  <a href="#why">Why Graettinger floods</a>
-  <a href="#storms">Design storms</a>
-  <a href="#model">The model</a>
-  <a href="#problems">Problem areas</a>
-  <a href="#projects">Projects</a>
-  <a href="#priorities">Priorities</a>
-  <a href="#questions">Open questions</a>
-  <a href="#methods">Methods and limits</a>
+  <a href="#map-sec">Map</a><a href="#heard">What we heard</a><a href="#why">Why it floods</a><a href="#storms">Storm by storm</a>
+  <a href="#problems">Problem areas</a><a href="#project">What one project does</a><a href="#dnr">Iowa DNR check</a>
+  <a href="#projects">Projects</a><a href="#priorities">Priorities</a><a href="#run">Run the model</a><a href="#methods">Methods and limits</a>
 </div></nav>
 
-<main class="wrap">
+<main>
+<section id="map-sec"><div class="wrap">
+  <div class="eyebrow">See where the water goes</div>
+  <h2>Every cell of the model, at its deepest</h2>
+  <p class="lede">Pick a storm. Blue is the deepest water each 50-ft cell of the 2D surface held during the storm. Red numbers are the problem areas ranked below. Dots are mapped buildings, colored by the water beside them.</p>
+  <div class="mapwrap">
+    <div id="map"></div>
+    <div class="panel">
+      <h4>Storm (OpenSWMM run)</h4>
+      <div class="seg" id="stormSeg">
+        <button data-k="10-year">10-yr</button><button data-k="100-year" class="on">100-yr</button><button data-k="500-year">500-yr</button><button data-k="ble">Iowa DNR 1%</button><button data-k="none">Off</button>
+      </div>
+      <div id="stormStats" style="margin-top:12px"></div>
+      <h4>Layers</h4>
+      <label><input type="checkbox" id="lyNet" checked> Storm sewers (inferred)</label>
+      <label><input type="checkbox" id="lyBld" checked> Buildings by water depth</label>
+      <label><input type="checkbox" id="lyProb" checked> Problem areas</label>
+      <label><input type="checkbox" id="lyHill"> Lidar hillshade</label>
+      <label><input type="checkbox" id="lyFema"> FEMA flood zones</label>
+      <label><input type="checkbox" id="lyAer"> Aerial photo</label>
+      <h4>Depth</h4>
+      <div class="ramp small"><i style="background:#c6dbef"></i>0.25–0.5 ft<br><i style="background:#6baed6"></i>0.5–1 ft<br><i style="background:#2171b5"></i>1–2 ft<br><i style="background:#08306b"></i>over 2 ft</div>
+    </div>
+  </div>
+  <p class="small">Base data: OpenStreetMap, USGS 3DEP, FEMA NFHL, Esri World Imagery, Iowa DNR Base Level Engineering (draft). Model: OpenSWMM 6 in Saturday-SWMM.</p>
+</div></section>
 
-<section id="map-sec">
-  <h2>See where the water goes</h2>
-  <p class="lede">Turn on the layers: lidar hillshade, streams, FEMA flood zones, aerial imagery and the 2D model results once the run finishes. Click the map for coordinates.</p>
-  <div id="map"></div>
-  <p class="small">Base data: OpenStreetMap, USGS 3DEP and National Hydrography, FEMA National Flood Hazard Layer, Esri World Imagery. Model layers come from the OpenSWMM run described below.</p>
-</section>
-
-<section id="heard" class="heard">
-  <h2>What we heard from the room</h2>
-  <p class="lede">We asked the audience what they struggle with. Type it in; it stays in this browser and shapes the problem areas and projects below.</p>
-  <textarea id="heardBox" placeholder="e.g. Street ponding on Main St after 2 inches; tile outlets backing up when the river is high; no money for studies..."></textarea>
+<section id="heard" class="alt heard"><div class="wrap">
+  <div class="eyebrow">What we heard from the room</div>
+  <h2>Your problems, in your words</h2>
+  <p class="lede">Type what the room says. Each line becomes a tag and stays in this browser.</p>
+  <textarea id="heardBox" placeholder="One per line, e.g.&#10;Water stands on the streets by the tracks for a day&#10;Tile outlets back up when the river is high&#10;No money for a study"></textarea>
   <ul id="heardList"></ul>
-</section>
+</div></section>
 
-<section id="why">
-  <h2>Why Graettinger floods</h2>
-  <p class="lede">The landscape, not one bad pipe, sets the problem. These are the patterns we expect to test with the model.</p>
+<section id="why"><div class="wrap">
+  <div class="eyebrow">Why Graettinger floods</div>
+  <h2>A flat town in pothole country</h2>
+  <p class="lede">The model points to the land, more than the pipes. Graettinger sits on the Des Moines Lobe: young glacial ground with closed depressions, low slopes and the West Fork Des Moines River to the east.</p>
   <div class="grid g3">
-    <div class="card"><h4>Flat ground, slow water</h4>Des Moines Lobe glacial till: very low slopes, closed depressions (prairie potholes) and little natural channel. Rain ponds where the land is lowest, not where the storm sewer is.</div>
-    <div class="card"><h4>Drainage tile and district ditches</h4>Farm tile and county drainage district mains carry most of the water out. When they surcharge, town storm sewers that outlet into them back up too.</div>
-    <div class="card"><h4>The river sets the tailwater</h4>The West Fork Des Moines River sits just east of town. A high river slows every outfall, so local storms and river stages together decide flooding.</div>
-    <div class="card"><h4>Bigger storms than the pipes</h4>NOAA Atlas 14 puts the 100-year, 24-hour rain at 7.85 in here. Most small-town storm sewers were sized for something near the 5- or 10-year event.</div>
-    <div class="card"><h4>Spring snowmelt on frozen soil</h4>Frozen ground turns snowmelt and early-spring rain into nearly 100% runoff, with tile not yet flowing.</div>
-    <div class="card"><h4>Small town, small budget</h4>A town of about 800 people needs projects that qualify for state and federal grants (Iowa Watershed Approach, FEMA BRIC/FMA, SRF sponsored projects).</div>
+    <div class="card"><span class="pill r">The big one</span><h4>Water collects in low ground with no way out</h4>Even the 2-year storm leaves <b id="w-2yr">–</b> acres under half a foot of water. Most of it sits in natural depressions the land has always had. They fill first, and the pipes never see that water.</div>
+    <div class="card"><span class="pill a">The rail line</span><h4>The tracks act like a levee</h4>Four of the six worst problem areas sit against the rail embankment, where water from town ponds on the uphill side.</div>
+    <div class="card"><span class="pill a">Pipes</span><h4>Pipes run full in small storms</h4><b id="w-sur">–</b> of 133 inferred pipes surcharge in the 2-year storm. Only about <b id="w-pipe">–</b>% of the 100-year rain ever enters the sewers.</div>
+    <div class="card"><span class="pill">River</span><h4>The West Fork sets the tailwater</h4>A high river slows every outfall. This screening run uses a free outfall, so river backwater is the first thing to add.</div>
+    <div class="card"><span class="pill">Season</span><h4>Frozen ground, full runoff</h4>The runs assume no infiltration, as on frozen or saturated spring ground, the worst case for prairie towns.</div>
+    <div class="card"><span class="pill g">Funding</span><h4>Small town, grant-shaped projects</h4>About 800 people. The plan leans on projects that fit FEMA BRIC/FMA, the Iowa Watershed Approach, SRF sponsored projects and CDBG.</div>
   </div>
-</section>
+</div></section>
 
-<section id="storms">
-  <h2>Design storms</h2>
-  <p class="lede">NOAA Atlas 14, Volume 8, Version 2, partial-duration depths at Graettinger (43.237 N, 94.751 W).</p>
+<section id="storms" class="alt"><div class="wrap">
+  <div class="eyebrow">Storm by storm</div>
+  <h2>Four storms, one town</h2>
+  <p class="lede">The same model under NOAA Atlas 14 6-hour storms at Graettinger. Each one is a full OpenSWMM 1D/2D run.</p>
   <div class="grid g2">
-    <div><table id="a14"></table></div>
-    <div class="card"><h4>24-hour depth by return period</h4><div id="bars"></div>
-    <p class="small">The model runs the 100-year, 6-hour storm (6.05 in) as rain falling directly on the 2D lidar surface.</p></div>
+    <div class="card"><h4>Flooded area through the storm (acres at 0.5 ft or more)</h4><div id="tsChart"></div></div>
+    <div><table id="stormTable"></table>
+      <p class="small" style="margin-top:10px">Surcharged pipes are from the OpenSWMM report. Buildings count only what OpenStreetMap maps (<span id="bmap">–</span> buildings), so the true count is higher.</p></div>
   </div>
-</section>
+  <h3 style="margin-top:34px">Atlas 14 rainfall depths (in)</h3>
+  <table id="a14"></table>
+</div></section>
 
-<section id="model">
-  <h2>A model anyone can open</h2>
-  <p class="lede">Instead of HEC-RAS, this plan uses OpenSWMM 6: a 1D storm sewer and ditch network coupled to a 2D lidar surface, run in Saturday-SWMM. The model is open and lives in the Saturday-SWMM examples.</p>
-  <div class="grid g3" id="modelStats">
-    <div class="card"><div class="stat" id="st-cells">building</div><div class="small">2D mesh cells (USGS 3DEP lidar)</div></div>
-    <div class="card"><div class="stat" id="st-links">building</div><div class="small">1D conduits and ditches</div></div>
-    <div class="card"><div class="stat" id="st-subs">building</div><div class="small">subcatchments</div></div>
-    <div class="card"><div class="stat" id="st-run">pending</div><div class="small">100-year run</div></div>
-  </div>
-  <p id="modelLink" class="small" style="margin-top:12px">Model: <a href="https://github.com/scott-jeffers/saturday-swmm/tree/main/examples">github.com/scott-jeffers/saturday-swmm/examples</a></p>
-</section>
+<section id="problems"><div class="wrap">
+  <div class="eyebrow">Problem areas</div>
+  <h2>Six places to start</h2>
+  <p class="lede">Areas the 100-year run floods 0.5 ft or deeper, ranked by buildings touched, then size. Deepest water by storm, with Iowa DNR's draft 1% depth for the same area.</p>
+  <table id="probTable"></table>
+</div></section>
 
-<section id="problems">
-  <h2>Problem areas</h2>
-  <p class="lede">Places the 2D model floods 0.5 ft or more in the 100-year, 6-hour storm, ranked by buildings touched. Numbers match the red markers on the map.</p>
-  <div id="problemList" class="grid g3"><div class="card">Waiting on the model run. The candidates are low spots along the rail line and Highway 4, and the east edge of town toward the river.</div></div>
-</section>
+<section id="project" class="alt"><div class="wrap">
+  <div class="eyebrow">What one project does</div>
+  <h2>Bigger pipes everywhere? The model says no.</h2>
+  <p class="lede">We tested the obvious fix: every storm sewer in town 1.5 times larger, under the 100-year storm.</p>
+  <div class="grid g4" id="projStats"></div>
+  <div class="callout" style="margin-top:22px"><b>What this means for the plan:</b> bigger pipes take <span id="pj-sur">–</span> pipes out of surcharge, but almost nothing changes on the ground, because the water that floods town never reaches an inlet. It is held by the rail embankment and by depressions with no outlet. Graettinger's projects should <b>give that water a place to go</b>: storage in the low ground, a relief path through the rail line, and inlets where the water collects.</div>
+</div></section>
 
-<section id="projects">
-  <h2>Projects</h2>
-  <p class="lede">A light master plan offers a short menu of project types, each tied to a problem area and testable as a model scenario.</p>
+<section id="dnr"><div class="wrap">
+  <div class="eyebrow">Checked against the state</div>
+  <h2>Iowa DNR's draft flood mapping</h2>
+  <p class="lede">Iowa DNR and Stantec publish draft Base Level Engineering (BLE) flood depths, including a 1% annual chance storm water depth grid from their own rain-on-grid model. We pulled that grid for Graettinger and compared it with our 100-year run, cell by cell. Turn it on in the map with "Iowa DNR 1%".</p>
+  <div class="grid g4" id="dnrStats"></div>
+  <p style="margin-top:18px">Where the two disagree, Iowa DNR wets more ground. Their storm is the 24-hour 1% event (Atlas 14: 7.85 in, against our 6.05 in in 6 hours), and their model carries water from the whole basin, including the river corridor. In town, the two models agree on the same low places. <a href="https://idnr.engage.stantec.com/#/map-component" target="_blank" rel="noopener">Open the Iowa DNR BLE viewer</a>.</p>
+  <p class="small">Iowa DNR BLE products are drafts, not regulatory flood maps. Source: RAW_01pct_StormWaterDepth (Group 2) image service, Iowa DNR.</p>
+</div></section>
+
+<section id="projects" class="alt"><div class="wrap">
+  <div class="eyebrow">Projects</div>
+  <h2>A short menu, each testable in the model</h2>
   <div class="grid g3">
-    <div class="card"><span class="tag hi">Flood relief</span><h4>Regional detention in the low ground</h4>Use the natural depression upstream of the worst ponding as a dry detention basin. Model scenario: storage node with an orifice outlet.</div>
-    <div class="card"><span class="tag hi">Conveyance</span><h4>Upsize the trunk sewer to the outfall</h4>Larger pipe from downtown to the drainage district main or river, with a flap gate against high river stage.</div>
-    <div class="card"><span class="tag md">Drainage district</span><h4>Coordinate with the drainage district main</h4>Joint project with the county drainage district: relief tile or open ditch capacity where the town outlet backs up.</div>
-    <div class="card"><span class="tag md">Green infrastructure</span><h4>Wetland at the town edge</h4>Iowa CREP-style treatment wetland between town and the river: storage, nutrient removal, grant eligible.</div>
-    <div class="card"><span class="tag lo">Streets</span><h4>Street storage and inlet capacity</h4>Add inlets and shape streets to hold shallow water away from buildings in the 100-year storm.</div>
-    <div class="card"><span class="tag lo">Policy</span><h4>Keep new building out of the 2D flood footprint</h4>Adopt the model's 100-year depth map as a local planning overlay; require first floors 1 ft above it.</div>
+    <div class="card"><span class="pill r">Problem area 1–2</span><h4>Relief culvert through the rail embankment</h4>Let water ponded against the tracks near Cedar Street and County Road B-14 pass under the rail line, with a flap gate. Needs railroad coordination. In the model: a culvert link across the embankment.</div>
+    <div class="card"><span class="pill r">Problem area 3</span><h4>Storage in the big depression east of town</h4>The roughly 190-acre low area by Robins Avenue already holds water. Shape it into a managed basin or wetland with a controlled outlet. In the model: a storage node or a lowered mesh area.</div>
+    <div class="card"><span class="pill a">Town-wide</span><h4>Inlets where the water actually stands</h4>Put inlet capacity at the problem areas, not spread evenly. The 2D results show exactly which blocks hold water.</div>
+    <div class="card"><span class="pill a">Drainage district</span><h4>Joint outlet with the drainage district</h4>Coordinate the town's outfall with the county drainage district main and add river backwater to the model.</div>
+    <div class="card"><span class="pill g">Wetland</span><h4>Edge-of-town treatment wetland</h4>Storage plus nutrient removal between town and the West Fork. Fits Iowa CREP and the Iowa Watershed Approach.</div>
+    <div class="card"><span class="pill">Policy</span><h4>Plan around the 2D flood footprint</h4>Adopt the 100-year depth map as a planning overlay: no new first floors below the mapped water plus 1 ft.</div>
   </div>
-</section>
+</div></section>
 
-<section id="priorities">
-  <h2>Priorities and funding</h2>
-  <table>
-    <tr><th>Step</th><th>What</th><th>Cost class</th><th>Funding to look at</th></tr>
-    <tr><td>1</td><td style="text-align:left">Survey outfalls, inverts and the drainage district outlet; calibrate the model to a known storm</td><td>$</td><td style="text-align:left">Iowa DNR, local</td></tr>
-    <tr><td>2</td><td style="text-align:left">Street inlets and flap gates at the worst problem area</td><td>$$</td><td style="text-align:left">SRF sponsored projects, CDBG</td></tr>
-    <tr><td>3</td><td style="text-align:left">Regional detention or edge-of-town wetland</td><td>$$$</td><td style="text-align:left">FEMA BRIC/FMA, Iowa Watershed Approach, CREP</td></tr>
-    <tr><td>4</td><td style="text-align:left">Trunk sewer upsizing to the outfall</td><td>$$$</td><td style="text-align:left">SRF, USDA Rural Development</td></tr>
-  </table>
-</section>
-
-<section id="questions">
-  <h2>Open questions for planners</h2>
+<section id="priorities"><div class="wrap">
+  <div class="eyebrow">Priorities and funding</div>
+  <h2>What to do first</h2>
+  <div class="steps">
+    <div><b>Survey and calibrate.</b> Survey outfalls, inverts and the drainage district outlet. Replace the inferred pipes with real ones, and calibrate to a storm residents remember. <span class="small">($, Iowa DNR, local)</span></div>
+    <div><b>Fix the rail-line ponding (areas 1, 2, 6).</b> Relief culvert and inlets. <span class="small">($$, SRF sponsored projects, CDBG)</span></div>
+    <div><b>Storage east of town (area 3).</b> Basin or wetland in the existing depression. <span class="small">($$$, FEMA BRIC/FMA, Iowa Watershed Approach, CREP)</span></div>
+    <div><b>River backwater and joint outlet.</b> With the drainage district. <span class="small">($$, USDA Rural Development, SRF)</span></div>
+  </div>
+  <h3 style="margin-top:34px">Open questions for the town</h3>
   <ul>
-    <li>Where does the town storm sewer actually outlet, and who maintains that drainage district main?</li>
-    <li>How often does a high West Fork stage coincide with a local downpour?</li>
-    <li>Which streets flood every year, and which only in the big ones?</li>
-    <li>What would residents give up (a park, a field) for a detention basin or wetland?</li>
+    <li>Where do the town sewers really outlet, and who maintains that drainage district main?</li>
+    <li>How often does a high West Fork stage line up with a local downpour?</li>
+    <li>Which blocks by the tracks flood every year, and which only in the big storms?</li>
+    <li>Would the railroad take a relief culvert? Would the owner of the eastern depression take a basin?</li>
   </ul>
-</section>
+</div></section>
 
-<section id="methods">
-  <h2>Methods and limits</h2>
-  <p>Terrain: USGS 3DEP lidar-derived DEM. Streets, buildings and waterways: OpenStreetMap. Rainfall: NOAA Atlas 14. Storm sewers are inferred: Graettinger's pipes are not public, so the model puts a pipe under every town street draining to one outfall at the nearest stream. No infiltration on the mesh (frozen or saturated spring ground). Rain falls on the 2D surface; every inlet trades water with the surface both ways. Engine: OpenSWMM 6 (1D/2D), run in Saturday-SWMM.</p>
-  <div class="note"><b>Screening only.</b> Built live in under an hour for a demonstration. Not a regulatory flood map, not calibrated, not reviewed by any agency, and not sealed engineering work.</div>
-</section>
+<section id="run" class="alt"><div class="wrap">
+  <div class="eyebrow">Open model</div>
+  <h2>Run it yourself</h2>
+  <p class="lede">Everything above comes from OpenSWMM 6 runs of one open model. Open it in Saturday-SWMM, a free app, and press Run. The 100-year storm takes about a minute.</p>
+  <div class="grid g4">
+    <div class="card"><div class="num">86,528</div><div class="small">2D cells (50 ft) on USGS 3DEP terrain</div></div>
+    <div class="card"><div class="num">133</div><div class="small">storm sewers, inferred under the town streets</div></div>
+    <div class="card"><div class="num">5</div><div class="small">runs: 2-, 10-, 100-, 500-year and bigger pipes</div></div>
+    <div class="card"><div class="num">73 s</div><div class="small">for the 100-year run on a desktop PC</div></div>
+  </div>
+  <p style="margin-top:18px">Model: <a href="https://github.com/scott-jeffers/saturday-swmm/tree/main/examples/Graettinger_2D">saturday-swmm / examples / Graettinger_2D</a> · Builder: <a href="https://github.com/scott-jeffers/saturday-swmm/blob/main/scripts/build_graettinger_2d_example.py">build_graettinger_2d_example.py</a> · App: <a href="https://saturday-swmm.com/">saturday-swmm.com</a></p>
+</div></section>
 
-<footer>Graettinger Flood Atlas demo · Anthropocene Engineering LLC · Data CC BY 4.0 where the sources allow · Modeled after the <a href="https://flood-atlas.com/Atlas/">Brandywine Flood Atlas</a></footer>
+<section id="methods"><div class="wrap">
+  <div class="eyebrow">Methods and limits</div>
+  <h2>How it was built</h2>
+  <div class="grid g2">
+    <div>
+      <p><b>Terrain:</b> USGS 3DEP elevation, 10 ft, Iowa North State Plane (US ft), NAVD88. <b>Mesh:</b> regular 50 ft triangles over a 2-mile square. Manning's n is 0.016 on streets, 0.035 elsewhere and 0.30 in building footprints.</p>
+      <p><b>Rain:</b> NOAA Atlas 14 Volume 8 6-hour depths at 43.237 N, 94.751 W, as a centre-peaked storm falling directly on the 2D surface. <b>Sewers:</b> Graettinger's pipes are not public, so one pipe runs under every town street, draining to one outfall at the nearest stream. Pipes are sized by the area upstream (15 to 60 in), 6 ft deep, and every inlet trades water with the surface both ways.</p>
+      <p><b>Engine:</b> OpenSWMM 6 (1D dynamic wave coupled to 2D finite-volume surface flow), run in Saturday-SWMM. <b>Comparison:</b> Iowa DNR draft BLE 1% storm water depth, sampled at every model cell.</p>
+    </div>
+    <div class="note"><b>Screening only.</b> Built live in about an hour for a demonstration on December 16, 2026. The sewer network is assumed. The model has no infiltration, no river backwater and no calibration. It is not a regulatory flood map, not reviewed by any agency, and not sealed engineering work. Building counts include only what OpenStreetMap maps.</div>
+  </div>
+</div></section>
 </main>
+
+<footer><div class="wrap">Graettinger Flood Atlas (demo) · Anthropocene Engineering LLC · Modeled on the <a href="https://flood-atlas.com/Atlas/">Brandywine Flood Atlas</a> · Map data © OpenStreetMap contributors (ODbL); USGS, NOAA and FEMA data are public domain; Iowa DNR BLE is a draft</div></footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const C=[43.2372,-94.7508];
-const map=L.map('map').setView(C,14);
-const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
-const img=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'});
-const hill=L.tileLayer.wms('https://elevation.nationalmap.gov/arcgis/services/3DEPElevation/ImageServer/WMSServer',{layers:'3DEPElevation:Hillshade Multidirectional',format:'image/png',transparent:true,opacity:.55,attribution:'USGS 3DEP'});
-const hydro=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSHydroCached/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,opacity:.9,attribution:'USGS NHD'});
-const fema=L.tileLayer.wms('https://hazards.fema.gov/arcgis/services/public/NFHL/MapServer/WMSServer',{layers:'28',format:'image/png',transparent:true,opacity:.6,attribution:'FEMA NFHL'});
-const overlays={'Lidar hillshade':hill,'Streams (USGS)':hydro,'FEMA flood zones':fema};
-hill.addTo(map);
-const ctl=L.control.layers({'Streets':osm,'Aerial':img},overlays,{collapsed:false}).addTo(map);
-L.marker(C).addTo(map).bindPopup('<b>Graettinger, Iowa</b><br>Palo Alto County');
-map.on('click',e=>L.popup().setLatLng(e.latlng).setContent(e.latlng.lat.toFixed(5)+', '+e.latlng.lng.toFixed(5)).openOn(map));
+// hero map
+const hm=L.map('heroMap',{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false}).setView([43.2385,-94.738],14);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}').addTo(hm);
+// main map
+const map=L.map('map',{scrollWheelZoom:false}).setView([43.2385,-94.745],14);
+const osm=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(map);
+const aer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'});
+const hill=L.tileLayer.wms('https://elevation.nationalmap.gov/arcgis/services/3DEPElevation/ImageServer/WMSServer',{layers:'3DEPElevation:Hillshade Multidirectional',format:'image/png',transparent:true,opacity:.45,attribution:'USGS 3DEP'});
+const fema=L.tileLayer.wms('https://hazards.fema.gov/arcgis/services/public/NFHL/MapServer/WMSServer',{layers:'28',format:'image/png',transparent:true,opacity:.55,attribution:'FEMA NFHL'});
+const tog=(id,l)=>document.getElementById(id).addEventListener('change',e=>e.target.checked?l.addTo(map):map.removeLayer(l));
+tog('lyHill',hill);tog('lyFema',fema);tog('lyAer',aer);
+const col=d=>d>=2?'#08306b':d>=1?'#2171b5':d>=0.5?'#6baed6':'#c6dbef';
+const cache={};let cur=null;
+async function J(u){const r=await fetch(u);return r.json()}
+let R=null;
+async function showStorm(k){
+  document.querySelectorAll('#stormSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  if(cur){map.removeLayer(cur);cur=null}
+  if(k!=='none'){
+    const f=k==='ble'?'data/ble-1pct.geojson':'data/flood-'+k+'.geojson';
+    if(!cache[k]) cache[k]=L.geoJSON(await J(f),{style:x=>({stroke:false,fillColor:col(x.properties.depth_ft),fillOpacity:.72})});
+    cur=cache[k].addTo(map);cur.bringToBack();
+  }
+  if(!R) return;
+  const s=document.getElementById('stormStats');
+  if(k==='ble'){s.innerHTML=stat('Iowa DNR 1% wet area',R.ble.wet_acres+' ac')+stat('Also wet in our 100-yr',R.ble.both+' ac')+stat('Deepest',R.ble.max_ft+' ft')+'<p class="small">Draft BLE storm water depth, 1% annual chance.</p>';return}
+  const r=R.runs[k];if(!r){s.innerHTML='';return}
+  s.innerHTML=stat('Rain',r.rain_in+' in in 6 h')+stat('Area at 0.5 ft+',r.wet_acres+' ac')+stat('Buildings at 0.5 ft+',r.bld_05)+stat('Pipes surcharged',r.surcharged_pipes+' of 133')+stat('Rain into sewers',r.into_pipes_pct+'%');
+}
+const stat=(a,b)=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`;
+document.querySelectorAll('#stormSeg button').forEach(b=>b.onclick=()=>showStorm(b.dataset.k));
 
-// model layers, when present
-async function tryJSON(u){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
 (async()=>{
-  const net=await tryJSON('data/network.geojson');
-  if(net){const l=L.geoJSON(net,{style:f=>({color:f.properties.kind==='ditch'?'#2a9d8f':'#7b2cbf',weight:f.properties.kind==='ditch'?3:2}),pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:3,color:'#7b2cbf'}),onEachFeature:(f,l)=>l.bindPopup(Object.entries(f.properties).map(([k,v])=>k+': '+v).join('<br>'))});ctl.addOverlay(l,'Model 1D network');l.addTo(map)}
-  const sub=await tryJSON('data/subcatchments.geojson');
-  if(sub){const l=L.geoJSON(sub,{style:{color:'#555',weight:1,fillOpacity:.04}});ctl.addOverlay(l,'Model subcatchments')}
-  const fl=await tryJSON('data/flood100.geojson');
-  if(fl){const col=d=>d>=2?'#08306b':d>=1?'#2171b5':d>=0.5?'#6baed6':'#c6dbef';
-    const l=L.geoJSON(fl,{style:f=>({stroke:false,fillColor:col(f.properties.depth_ft),fillOpacity:.7})});ctl.addOverlay(l,'100-yr max depth (2D)');l.addTo(map);
-    const lg=L.control({position:'bottomright'});lg.onAdd=()=>{const d=L.DomUtil.create('div','legend');d.innerHTML='<b>100-yr max depth</b><br><i style="background:#c6dbef"></i>&lt;0.5 ft<br><i style="background:#6baed6"></i>0.5-1 ft<br><i style="background:#2171b5"></i>1-2 ft<br><i style="background:#08306b"></i>&gt;2 ft';return d};lg.addTo(map)}
-  const s=await tryJSON('data/summary.json');
-  if(s){for(const k of ['cells','links','subs','run']) if(s[k]!=null) document.getElementById('st-'+k).textContent=s[k];
-    if(s.model_url) document.getElementById('modelLink').innerHTML='Model: <a href="'+s.model_url+'">'+s.model_url.replace('https://','')+'</a>';
-    if(s.problems){s.problems.forEach((p,i)=>L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:'<div style="background:#b23a2e;color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-weight:700;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)">'+(i+1)+'</div>'})}).addTo(map).bindPopup('<b>#'+(i+1)+' '+p.name+'</b><br>'+p.text));
-    document.getElementById('problemList').innerHTML='<div class="card" style="grid-column:1/-1"><b>100-year, 6-hour storm (6.05 in), no infiltration:</b> '+s.wet_acres+' acres flood 0.5 ft or deeper; '+s.buildings_touched+' mapped buildings are touched. OpenStreetMap maps only some of the town\'s buildings, so the true count is higher.</div>'+s.problems.map((p,i)=>'<div class="card"><span class="tag '+(i<2?'hi':i<4?'md':'lo')+'">#'+(i+1)+'</span><h4>'+p.name+'</h4>'+p.text+'</div>').join('')}}
+  R=await J('data/results.json');
+  const r100=R.runs['100-year'],r2=R.runs['2-year'],bp=R.runs['bigger-pipes'];
+  document.getElementById('k-acres').textContent=Math.round(r100.wet_acres);
+  document.getElementById('k-bld').textContent=r100.bld_05;
+  document.getElementById('k-agree').textContent=Math.round(100*R.ble.both/r100.wet_acres)+'%';
+  document.getElementById('w-2yr').textContent=Math.round(r2.wet_acres);
+  document.getElementById('w-sur').textContent=r2.surcharged_pipes;
+  document.getElementById('w-pipe').textContent=r100.into_pipes_pct;
+  document.getElementById('bmap').textContent=R.buildings_mapped;
+  showStorm('100-year');
+  // network
+  const net=L.geoJSON(await J('data/network.geojson'),{style:f=>({color:'#7b2cbf',weight:Math.max(1.5,(f.properties.diameter_in||15)/12),opacity:.85}),pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:6,color:'#fff',weight:2,fillColor:'#7b2cbf',fillOpacity:1}),onEachFeature:(f,l)=>l.bindPopup(f.properties.kind==='outfall'?'<b>Outfall</b> (assumed)':`<b>Pipe ${f.properties.id}</b><br>${f.properties.diameter_in} in, ${f.properties.length_ft} ft (inferred)`)}).addTo(map);
+  tog('lyNet',net);
+  const bl=L.geoJSON(await J('data/buildings.geojson'),{pointToLayer:(f,ll)=>{const d=f.properties.d100;return L.circleMarker(ll,{radius:d>=0.5?6:3.5,color:'#fff',weight:1,fillColor:d>=1?'#b23a2e':d>=0.5?'#e08b1b':'#7d8b96',fillOpacity:.95})},onEachFeature:(f,l)=>l.bindPopup(`<b>${f.properties.name||'Building'}</b><br>100-yr water beside it: ${f.properties.d100} ft<br>10-yr: ${f.properties.d10} ft`)}).addTo(map);
+  tog('lyBld',bl);
+  const pa=await J('data/problem-areas.geojson');
+  const pl=L.layerGroup().addTo(map);
+  L.geoJSON(pa,{style:{color:'#b23a2e',weight:2,dashArray:'5 4',fill:false}}).addTo(pl);
+  R.problems.forEach((p,i)=>L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:`<div class="pnum">${i+1}</div>`,iconSize:[26,26]})}).addTo(pl).bindPopup(`<b>${i+1}. ${p.name}</b><br>${p.acres} acres, ${p.buildings} buildings<br>100-yr deepest: ${p.max_by_run['100-year']} ft`));
+  tog('lyProb',pl);
+  // storm table
+  const keys=['2-year','10-year','100-year','500-year'];
+  document.getElementById('stormTable').innerHTML='<tr><th>Storm</th><th>Rain (in)</th><th>Acres 0.5 ft+</th><th>Buildings 0.5 ft+</th><th>Pipes surcharged</th></tr>'+keys.map(k=>{const r=R.runs[k];return `<tr><td class="cell">${r.label}</td><td>${r.rain_in}</td><td>${Math.round(r.wet_acres)}</td><td>${r.bld_05}</td><td>${r.surcharged_pipes}</td></tr>`}).join('');
+  chart(keys.map(k=>({k,s:R.runs[k].series})));
+  // problems table
+  const heat=v=>{const c=v>=3?'#08306b':v>=2?'#2171b5':v>=1?'#6baed6':'#c6dbef';return `<span class="heat" style="background:${c};color:${v>=1?'#fff':'#10212e'}">${v}</span>`};
+  document.getElementById('probTable').innerHTML='<tr><th>#</th><th style="text-align:left">Area</th><th>Acres</th><th>Buildings</th><th>2-yr</th><th>10-yr</th><th>100-yr</th><th>500-yr</th><th>Iowa DNR 1%</th></tr>'+R.problems.map((p,i)=>`<tr><td><span class="pnum" style="display:inline-block">${i+1}</span></td><td style="text-align:left"><b>${p.name}</b></td><td>${p.acres}</td><td>${p.buildings}</td>${keys.map(k=>'<td>'+heat(p.max_by_run[k])+'</td>').join('')}<td>${heat(p.ble_max_ft)}</td></tr>`).join('')+'<tr><td colspan="9" class="small" style="text-align:left">Deepest water in each area, ft.</td></tr>';
+  // project
+  const card=(n,l)=>`<div class="card"><div class="num">${n}</div><div class="small">${l}</div></div>`;
+  document.getElementById('projStats').innerHTML=card(`${r100.surcharged_pipes} → ${bp.surcharged_pipes}`,'pipes surcharged')+card(`${r100.bld_05} → ${bp.bld_05}`,'buildings with 0.5 ft+ of water')+card(`${Math.round(r100.wet_acres)} → ${Math.round(bp.wet_acres)}`,'acres at 0.5 ft+')+card(`${r100.into_pipes_pct}% → ${bp.into_pipes_pct}%`,'of the rain that enters the sewers');
+  document.getElementById('pj-sur').textContent=r100.surcharged_pipes-bp.surcharged_pipes;
+  // dnr
+  document.getElementById('dnrStats').innerHTML=card(Math.round(R.ble.both)+' ac','wet (0.5 ft+) in both models')+card(Math.round(100*R.ble.both/r100.wet_acres)+'%','of our 100-yr flooding also in Iowa DNR\'s')+card(Math.round(R.ble.ble_only)+' ac','wet only in Iowa DNR\'s (24-h storm, river)')+card(Math.round(R.ble.ours_only)+' ac','wet only in ours');
 })();
 
+function chart(runs){
+  const W=520,H=260,p={l:44,r:14,t:12,b:34};const xmax=8,ymax=Math.max(...runs.flatMap(r=>r.s.map(v=>v[1])))*1.08;
+  const X=x=>p.l+x/xmax*(W-p.l-p.r),Y=y=>H-p.b-y/ymax*(H-p.t-p.b);
+  const cols={'2-year':'#9ecae1','10-year':'#4292c6','100-year':'#08519c','500-year':'#08306b'};
+  let g='';for(let y=0;y<=ymax;y+=100)g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${Y(y)}" y2="${Y(y)}" stroke="#e5eaee"/><text x="${p.l-6}" y="${Y(y)+4}" text-anchor="end">${y}</text>`;
+  for(let x=0;x<=8;x+=2)g+=`<text x="${X(x)}" y="${H-p.b+18}" text-anchor="middle">${x} h</text>`;
+  g+=`<rect x="${X(0)}" y="${p.t}" width="${X(6)-X(0)}" height="${H-p.b-p.t}" fill="#f3efe4" opacity=".6"/><text x="${X(3)}" y="${p.t+14}" text-anchor="middle">rain falling</text>`;
+  runs.forEach(r=>{g+=`<polyline fill="none" stroke="${cols[r.k]}" stroke-width="${r.k==='100-year'?3:2}" points="${r.s.map(v=>X(v[0])+','+Y(v[1])).join(' ')}"/>`;const l=r.s[r.s.length-1];g+=`<text x="${X(l[0])-4}" y="${Y(l[1])-6}" text-anchor="end" style="fill:${cols[r.k]};font-weight:600">${r.k}</text>`});
+  document.getElementById('tsChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
+}
 // Atlas 14
 const A14={6:{1:2,2:2.34,5:2.95,10:3.53,25:4.43,50:5.21,100:6.05,500:8.32},12:{1:2.26,2:2.65,5:3.37,10:4.06,25:5.14,50:6.06,100:7.08,500:9.83},24:{1:2.59,2:2.99,5:3.75,10:4.49,25:5.67,50:6.71,100:7.85,500:11}};
 const rps=[1,2,5,10,25,50,100,500];
-let h='<tr><th>Duration</th>'+rps.map(r=>'<th>'+r+'-yr</th>').join('')+'</tr>';
-for(const d of [6,12,24]) h+='<tr><td>'+d+'-hour</td>'+rps.map(r=>'<td>'+A14[d][r].toFixed(2)+'</td>').join('')+'</tr>';
-document.getElementById('a14').innerHTML=h+'<tr><td colspan="9" class="small" style="text-align:left">Depths in inches.</td></tr>';
-document.getElementById('bars').innerHTML=rps.map(r=>'<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="width:52px;font-size:13px">'+r+'-yr</span><div class="bar" style="width:'+(A14[24][r]/11*100*0.8)+'%"></div><span style="font-size:13px">'+A14[24][r]+' in</span></div>').join('');
-
-// What we heard
+document.getElementById('a14').innerHTML='<tr><th>Duration</th>'+rps.map(r=>'<th>'+r+'-yr</th>').join('')+'</tr>'+[6,12,24].map(d=>'<tr><td class="cell">'+d+'-hour</td>'+rps.map(r=>'<td>'+A14[d][r].toFixed(2)+'</td>').join('')+'</tr>').join('');
+// heard
 const box=document.getElementById('heardBox'),list=document.getElementById('heardList');
 box.value=localStorage.getItem('heard')||'';
-function renderHeard(){list.innerHTML=box.value.split(/\n+/).filter(x=>x.trim()).map(x=>'<li>'+x.replace(/</g,'&lt;')+'</li>').join('')}
-box.addEventListener('input',()=>{localStorage.setItem('heard',box.value);renderHeard()});renderHeard();
+const rh=()=>list.innerHTML=box.value.split(/\n+/).filter(x=>x.trim()).map(x=>'<li>'+x.replace(/</g,'&lt;')+'</li>').join('');
+box.addEventListener('input',()=>{localStorage.setItem('heard',box.value);rh()});rh();
 </script>
 </body>
 </html>
