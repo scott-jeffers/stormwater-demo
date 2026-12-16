@@ -98,7 +98,7 @@ footer{padding:36px 0 70px;color:var(--muted);font-size:13px}
 </header>
 
 <nav class="toc"><div class="wrap">
-  <a href="#map-sec">Map</a><a href="#heard">What we heard</a><a href="#why">Why it floods</a><a href="#storms">Storm by storm</a>
+  <a href="#map-sec">Map</a><a href="#bigger">Bigger picture</a><a href="#heard">What we heard</a><a href="#why">Why it floods</a><a href="#storms">Storm by storm</a>
   <a href="#problems">Problem areas</a><a href="#project">What one project does</a><a href="#dnr">Iowa DNR check</a>
   <a href="#projects">Projects</a><a href="#priorities">Priorities</a><a href="#run">Run the model</a><a href="#methods">Methods and limits</a>
 </div></nav>
@@ -113,7 +113,7 @@ footer{padding:36px 0 70px;color:var(--muted);font-size:13px}
     <div class="panel">
       <h4>Storm (OpenSWMM run)</h4>
       <div class="seg" id="stormSeg">
-        <button data-k="10-year">10-yr</button><button data-k="100-year" class="on">100-yr</button><button data-k="500-year">500-yr</button><button data-k="ble">Iowa DNR 1%</button><button data-k="none">Off</button>
+        <button data-k="10-year">10-yr</button><button data-k="100-year" class="on">100-yr</button><button data-k="500-year">500-yr</button><button data-k="ble">Iowa DNR 1%</button><button data-k="large">100-yr, 4-mile square</button><button data-k="ble-large">Iowa DNR 1%, 4-mile</button><button data-k="none">Off</button>
       </div>
       <div id="stormStats" style="margin-top:12px"></div>
       <h4>Layers</h4>
@@ -128,6 +128,14 @@ footer{padding:36px 0 70px;color:var(--muted);font-size:13px}
     </div>
   </div>
   <p class="small">Base data: OpenStreetMap, USGS 3DEP, FEMA NFHL, Esri World Imagery, Iowa DNR Base Level Engineering (draft). Model: OpenSWMM 6 in Saturday-SWMM.</p>
+</div></section>
+
+<section id="bigger" class="alt"><div class="wrap">
+  <div class="eyebrow">The bigger picture</div>
+  <h2>Zooming out: 16 square miles around town</h2>
+  <p class="lede">The same model on a 4-mile square, so the surrounding farmland, the depressions and the drainage toward the West Fork are all in the 2D surface. Pick "100-yr, 4-mile square" or "Iowa DNR 1%, 4-mile" on the map to see it.</p>
+  <div class="grid g4" id="lg-stats"></div>
+  <p style="margin-top:16px">At this scale the pattern holds: water gathers in the same closed depressions and along the same drainageways in both models. Iowa DNR's map wets more ground because its storm is the 24-hour 1% event (7.85 in) and its model carries the whole basin's flow.</p>
 </div></section>
 
 <section id="heard" class="alt heard"><div class="wrap">
@@ -266,17 +274,19 @@ tog('lyHill',hill);tog('lyFema',fema);tog('lyAer',aer);
 const col=d=>d>=2?'#08306b':d>=1?'#2171b5':d>=0.5?'#6baed6':'#c6dbef';
 const cache={};let cur=null;
 async function J(u){const r=await fetch(u);return r.json()}
-let R=null;
+let R=null,RL=null;
 async function showStorm(k){
   document.querySelectorAll('#stormSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   if(cur){map.removeLayer(cur);cur=null}
   if(k!=='none'){
-    const f=k==='ble'?'data/ble-1pct.geojson':'data/flood-'+k+'.geojson';
+    const f={ble:'data/ble-1pct.geojson',large:'data/flood-large-100-year.geojson','ble-large':'data/ble-large-1pct.geojson'}[k]||'data/flood-'+k+'.geojson';
+    if(k==='large'||k==='ble-large') map.setView([43.2385,-94.745],13);
     if(!cache[k]) cache[k]=L.geoJSON(await J(f),{style:x=>({stroke:false,fillColor:col(x.properties.depth_ft),fillOpacity:.72})});
     cur=cache[k].addTo(map);cur.bringToBack();
   }
   if(!R) return;
   const s=document.getElementById('stormStats');
+  if(k==='large'||k==='ble-large'){const g=RL;s.innerHTML=stat('Area',g.square_mi+' sq mi, '+g.cells.toLocaleString()+' cells')+stat('Ours: 0.5 ft+',Math.round(g.wet_acres)+' ac')+stat('Iowa DNR: 0.5 ft+',Math.round(g.ble.wet_acres)+' ac')+stat('Wet in both',Math.round(g.ble.both)+' ac')+'<p class="small">100-year, 6-hour run on a 4-mile square, 60 ft cells.</p>';return}
   if(k==='ble'){s.innerHTML=stat('Iowa DNR 1% wet area',R.ble.wet_acres+' ac')+stat('Also wet in our 100-yr',R.ble.both+' ac')+stat('Deepest',R.ble.max_ft+' ft')+'<p class="small">Draft BLE storm water depth, 1% annual chance.</p>';return}
   const r=R.runs[k];if(!r){s.innerHTML='';return}
   s.innerHTML=stat('Rain',r.rain_in+' in in 6 h')+stat('Area at 0.5 ft+',r.wet_acres+' ac')+stat('Buildings at 0.5 ft+',r.bld_05)+stat('Pipes surcharged',r.surcharged_pipes+' of 133')+stat('Rain into sewers',r.into_pipes_pct+'%');
@@ -285,7 +295,8 @@ const stat=(a,b)=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`;
 document.querySelectorAll('#stormSeg button').forEach(b=>b.onclick=()=>showStorm(b.dataset.k));
 
 (async()=>{
-  R=await J('data/results.json');
+  R=await J('data/results.json');RL=await J('data/results-large.json');
+  document.getElementById('lg-stats').innerHTML=[[RL.square_mi+' sq mi','modelled, 4 x 4 miles around town'],[RL.cells.toLocaleString(),'2D cells at 60 ft'],[Math.round(RL.wet_acres).toLocaleString()+' ac','under 0.5 ft or more of water (100-yr, 6-h)'],[Math.round(100*RL.ble.both/RL.wet_acres)+'%','of that also wet in Iowa DNR\'s draft 1% map']].map(([a,b])=>`<div class="card"><div class="num">${a}</div><div class="small">${b}</div></div>`).join('');
   const r100=R.runs['100-year'],r2=R.runs['2-year'],bp=R.runs['bigger-pipes'];
   document.getElementById('k-acres').textContent=Math.round(r100.wet_acres);
   document.getElementById('k-bld').textContent=r100.bld_05;
